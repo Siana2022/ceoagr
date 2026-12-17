@@ -10,6 +10,10 @@ import {
 } from "@/lib/modules/opportunities/actions";
 import { quoteTotals } from "@/lib/modules/opportunities/calc";
 import { QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/modules/opportunities/types";
+import { requestQuoteSignature } from "@/lib/modules/portal/staff-actions";
+import { listSignatures } from "@/lib/modules/signatures/queries";
+import { SignatureList } from "@/components/signatures/SignatureList";
+import { LinkForm } from "@/components/portal/LinkForm";
 import { formatMoney } from "@/lib/modules/time/calc";
 import { fmtDate } from "@/lib/modules/format";
 
@@ -24,7 +28,9 @@ const STATUS_STYLE: Record<QuoteStatus, string> = {
 export default async function QuotePage({ params, searchParams }: PageProps<"/quotes/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
-  const [found, role, templates] = await Promise.all([getQuote(id), getCurrentRole(), listTemplates(["quote", "general"])]);
+  const [found, role, templates, signatures] = await Promise.all([
+    getQuote(id), getCurrentRole(), listTemplates(["quote", "general"]), listSignatures({ quoteId: id }),
+  ]);
   if (!found) notFound();
 
   const { quote, contact, opportunity, lines } = found;
@@ -130,6 +136,19 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/qu
           <div className="flex justify-between py-1 text-xs"><dt className="text-muted">Horas presupuestadas</dt><dd>{t.hours} h</dd></div>
         </dl>
       </section>
+
+      {(writable || signatures.length > 0) && (
+        <section className="card flex max-w-3xl flex-col gap-4 p-6">
+          <h2 className="section-title">Firma del cliente</h2>
+          <SignatureList rows={signatures} back={`/quotes/${id}`} canWrite={writable} />
+          {writable && (
+              <LinkForm
+                closed={!lines.length || (quote.status !== "draft" && quote.status !== "sent") || signatures.some((r) => r.state === "pending")}
+                hint="Genera el PDF del presupuesto y se lo envía al cliente para que lo firme. Al firmarlo, pasa a «Aceptado»."
+                action={requestQuoteSignature.bind(null, id)} submitLabel="Generar PDF y enviar a firmar" days={15} withMessage templates={templates.map((t) => ({ id: t.id, name: t.name }))} />
+          )}
+        </section>
+      )}
 
       {writable && (
         <section className="card flex max-w-2xl flex-col gap-4 p-6">

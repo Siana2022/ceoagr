@@ -23,6 +23,15 @@ function text(kind: string, p: Record<string, unknown>) {
       danger: false,
     };
   }
+  if (kind === "signature_signed" || kind === "signature_declined") {
+    const signed = kind === "signature_signed";
+    return {
+      title: `${signed ? "Documento firmado" : "Firma rechazada"}: ${String(p.document)}`,
+      body: signed ? `Lo ha firmado ${String(p.signer)}.` : String(p.reason ?? ""),
+      href: p.document_id ? `/documents/${String(p.document_id)}` : null,
+      danger: !signed,
+    };
+  }
   return { title: kind, body: "", href: null, danger: false };
 }
 

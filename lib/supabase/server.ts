@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export async function createClient() {
+  // Session data is per request: keeps it out of prerenders and prefetches.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(

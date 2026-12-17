@@ -10,6 +10,7 @@ export type DocumentRow = {
   parent_document_id: string | null;
   tags: string[];
   archived: boolean;
+  portal_visible: boolean;
   created_at: string;
   created_by: string | null;
 };

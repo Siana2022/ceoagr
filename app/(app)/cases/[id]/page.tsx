@@ -14,6 +14,7 @@ import { getAlertThresholds, getCaseMinutes, listEntries } from "@/lib/modules/t
 import { budgetStatus, formatHours, formatMinutes, formatMoney } from "@/lib/modules/time/calc";
 import { listExpenses } from "@/lib/modules/expenses/queries";
 import { KIND_LABELS, STATUS_LABELS, STATUS_STYLE } from "@/lib/modules/expenses/types";
+import { setPortalVisible } from "@/lib/modules/portal/staff-actions";
 import { MessagesSection } from "@/components/messaging/MessagesSection";
 import { StatusBadge } from "@/components/cases/StatusBadge";
 import { inputClass } from "@/components/form-styles";
@@ -116,6 +117,13 @@ export default async function CasePage({ params, searchParams }: PageProps<"/cas
             </select>
           </label>
           <button type="submit" className="btn btn-secondary">Aplicar</button>
+        </form>
+      )}
+
+      {writable && (
+        <form action={setPortalVisible.bind(null, "cases", c.id, !c.portal_visible)} className="flex items-center gap-3 text-sm">
+          <span>{c.portal_visible ? "El cliente ve este expediente en su portal." : "El cliente no ve este expediente en su portal."}</span>
+          <button type="submit" className="link">{c.portal_visible ? "Dejar de compartir" : "Compartir"}</button>
         </form>
       )}
 

@@ -7,16 +7,23 @@ import { getDocument } from "@/lib/modules/documents/queries";
 import { archiveDocument, restoreDocument, uploadNewVersion } from "@/lib/modules/documents/actions";
 import { formatBytes } from "@/lib/modules/documents/types";
 import { fmtDateTime } from "@/lib/modules/format";
+import { requestDocumentSignature, setPortalVisible } from "@/lib/modules/portal/staff-actions";
+import { listSignatures } from "@/lib/modules/signatures/queries";
+import { SignatureList } from "@/components/signatures/SignatureList";
+import { LinkForm } from "@/components/portal/LinkForm";
 import { UploadForm } from "@/components/documents/UploadForm";
 
 export default async function DocumentPage({ params }: PageProps<"/documents/[id]">) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [found, role] = await Promise.all([getDocument(id), getCurrentRole()]);
+  const [found, role, signatures] = await Promise.all([getDocument(id), getCurrentRole(), listSignatures({ documentId: id })]);
   if (!found) notFound();
   const { doc, kase, contact, previous, newer, previewUrl } = found;
   const writable = !!role && canWrite(role);
+
+  const canSign = doc.mime_type === "application/pdf" && !!(kase || contact) && !doc.archived && !newer
+    && !signatures.some((r) => r.state === "pending" || r.signed_document_id === id);
 
   const rows: [string, React.ReactNode][] = [
     ["Versión", `v${doc.version}`],
@@ -24,6 +31,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
     ["Tamaño", formatBytes(doc.size_bytes)],
     ["Subido", fmtDateTime(doc.created_at)],
     ["Etiquetas", doc.tags.join(", ") || "—"],
+    ["Portal del cliente", doc.portal_visible ? "Compartido" : "No compartido"],
     ["Expediente", kase ? <Link key="k" href={`/cases/${kase.id}`} className="link">{kase.code}</Link> : "—"],
     ["Contacto", contact ? <Link key="c" href={`/contacts/${contact.id}`} className="link">{contact.name}</Link> : "—"],
   ];
@@ -47,6 +55,11 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
         ) : (
           <form action={archiveDocument.bind(null, id)}><button type="submit" className="link">Archivar</button></form>
         ))}
+        {writable && (kase || contact) && (
+          <form action={setPortalVisible.bind(null, "documents", id, !doc.portal_visible)}>
+            <button type="submit" className="link">{doc.portal_visible ? "Dejar de compartir en el portal" : "Compartir en el portal del cliente"}</button>
+          </form>
+        )}
       </div>
 
       {newer && (
@@ -79,6 +92,14 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
           ) : (
             <iframe src={previewUrl} title={doc.name} className="h-[40rem] w-full rounded-xl border border-line" />
           )}
+        </section>
+      )}
+
+      {(signatures.length > 0 || (writable && canSign)) && (
+        <section className="card flex max-w-3xl flex-col gap-4 p-6">
+          <h2 className="section-title">Firma electrónica</h2>
+          <SignatureList rows={signatures} back={`/documents/${id}`} canWrite={writable} />
+          {writable && <LinkForm closed={!canSign} action={requestDocumentSignature.bind(null, id)} submitLabel="Enviar a firmar" days={15} withMessage />}
         </section>
       )}
 

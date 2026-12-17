@@ -44,6 +44,7 @@ export type CaseType = {
   custom_schema: SchemaField[];
   pipeline: PipelineStatus[];
   archived: boolean;
+  portal_visible: boolean;
 };
 
 export type CaseRow = {
@@ -62,6 +63,7 @@ export type CaseRow = {
   budget_hours: number | null;
   fee_amount?: number | null;
   archived: boolean;
+  portal_visible: boolean;
   created_at: string;
   updated_at: string;
 };

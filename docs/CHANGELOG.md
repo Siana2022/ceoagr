@@ -109,3 +109,9 @@
 - Migración `20261217000100_communications.sql`: `messages`, `message_templates`, `reminder_rules`, `app_private`, cola de envío y tarea de `pg_cron`.
 - Pestaña «Comunicaciones» en contacto y expediente; pestaña «Tiempo» en contacto; Ajustes → Mensajes y recordatorios.
 - Pendiente de claves: `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_*`, `IMAP_*`, `WHATSAPP_*` (ver `.env.example`).
+
+### Portal de clientes y firma electrónica (2026-12-17)
+- Migración `20261217000200_portal_signatures.sql`: `portal_access`, `signature_requests`, `signature_events`, `portal_visible` en expedientes y documentos.
+- `/portal` (expedientes, citas, documentos, subida directa hasta 20 MB, mensajes y firma). Pestaña «Portal» en el contacto.
+- «Enviar a firmar» en documentos PDF y presupuestos; al firmar, el presupuesto pasa a «Aceptado».
+- Requiere `SUPABASE_SERVICE_ROLE_KEY`. Opcional: `SIGNATURE_PROVIDER`.

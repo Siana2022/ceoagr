@@ -22,6 +22,7 @@ import { TaskTable } from "@/components/tasks/TaskTable";
 import { StatusBadge } from "@/components/cases/StatusBadge";
 import { DocumentsSection } from "@/components/documents/DocumentsSection";
 import { MessagesSection } from "@/components/messaging/MessagesSection";
+import { PortalSection } from "@/components/portal/PortalSection";
 import { ContactTimeSection } from "@/components/time/ContactTimeSection";
 import { AiSummaryButton } from "@/components/ai/AiSummaryButton";
 import { summarizeContact } from "@/lib/modules/ai/actions";
@@ -36,6 +37,7 @@ const TABS = [
   { key: "agenda", label: "Agenda" },
   { key: "documents", label: "Documentos" },
   { key: "messages", label: "Comunicaciones" },
+  { key: "portal", label: "Portal" },
   { key: "time", label: "Tiempo" },
 ];
 
@@ -301,6 +303,8 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
       )}
 
       {tab === "messages" && <MessagesSection contact={c} canWrite={writable} />}
+
+      {tab === "portal" && <PortalSection contactId={c.id} canWrite={writable} />}
 
       {tab === "time" && <ContactTimeSection contactId={c.id} />}
     </div>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Bell, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +18,6 @@ function initials(name: string) {
 }
 
 async function AppShell({ children }: { children: React.ReactNode }) {
-  await connection();
   const supabase = await createClient();
   const {
     data: { user },
