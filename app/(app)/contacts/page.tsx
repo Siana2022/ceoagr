@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BulkBar } from "@/components/bulk/BulkBar";
+import { bulkUpdateContacts } from "@/lib/modules/contacts/actions";
 import { getCurrentRole } from "@/lib/modules/session";
 import { canWrite, isStaffRole } from "@/lib/modules/nav";
 import { listContacts, PAGE_SIZE, type ContactFilters } from "@/lib/modules/contacts/queries";
@@ -124,10 +126,20 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
 
       {error && <p role="alert" className="alert-error">No se pudieron cargar los contactos.</p>}
 
+      {sp.bulk && <p role="status" className="alert-ok">{String(sp.bulk)} contacto(s) actualizados.</p>}
+      {writable && rows.length > 0 && (
+        <BulkBar formId="bulk-contacts" action={bulkUpdateContacts} back={href({})}>
+          <input name="tag" maxLength={40} placeholder="Etiqueta" aria-label="Etiqueta" className="input h-8 w-36 text-xs" />
+          <button type="submit" name="op" value="tag" className="btn btn-secondary btn-sm">Añadir etiqueta</button>
+          <button type="submit" name="op" value={archived ? "restore" : "archive"} className="btn btn-secondary btn-sm">{archived ? "Restaurar" : "Archivar"}</button>
+        </BulkBar>
+      )}
+
       <div className="table-card">
         <table>
           <thead>
             <tr>
+              {writable && <th className="w-8"><span className="sr-only">Seleccionar</span></th>}
               <th><Link href={sortHref("name")}>Nombre{sort === "name" ? (dir === "asc" ? " ↑" : " ↓") : ""}</Link></th>
               {show("kind") && <th>Tipo</th>}
               {show("email") && <th>Email</th>}
@@ -140,6 +152,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
           <tbody>
             {rows.map((c) => (
               <tr key={c.id}>
+                {writable && <td><input type="checkbox" name="ids" value={c.id} form="bulk-contacts" aria-label={`Seleccionar ${c.name}`} /></td>}
                 <td><Link href={`/contacts/${c.id}`} className="link">{c.name}</Link></td>
                 {show("kind") && <td>{CONTACT_KIND_LABELS[c.kind as ContactKind]}</td>}
                 {show("email") && <td>{c.email ?? "—"}</td>}
@@ -151,7 +164,7 @@ export default async function ContactsPage({ searchParams }: PageProps<"/contact
             ))}
             {rows.length === 0 && !error && (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-muted">
+                <td colSpan={8} className="py-10 text-center text-muted">
                   {q || kind || tag ? "Ningún contacto coincide con los filtros." : archived ? "No hay contactos archivados." : "Aún no hay contactos. Crea el primero con «Nuevo contacto»."}
                 </td>
               </tr>

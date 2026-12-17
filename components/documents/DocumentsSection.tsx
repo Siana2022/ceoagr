@@ -2,7 +2,7 @@ import Link from "next/link";
 import { fmtDate } from "@/lib/modules/format";
 import { listDocuments } from "@/lib/modules/documents/queries";
 import { listTemplates } from "@/lib/modules/documents/queries";
-import { generateFromTemplate, uploadDocument } from "@/lib/modules/documents/actions";
+import { generateFromTemplate } from "@/lib/modules/documents/actions";
 import { formatBytes } from "@/lib/modules/documents/types";
 import { UploadForm } from "./UploadForm";
 import { inputClass } from "@/components/form-styles";
@@ -36,7 +36,7 @@ export async function DocumentsSection({ caseId, contactId, back, canWrite }: Pr
 
       {canWrite && (
         <>
-          <UploadForm action={uploadDocument} caseId={caseId} contactId={contactId} back={back} />
+          <UploadForm caseId={caseId} contactId={contactId} back={back} />
           {templates.length > 0 && (
             <form action={generateFromTemplate} className="flex flex-wrap items-end gap-2">
               {caseId && <input type="hidden" name="case_id" value={caseId} />}

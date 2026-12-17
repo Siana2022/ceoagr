@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fmtDate } from "@/lib/modules/format";
+import { fmtDate, todayMadrid } from "@/lib/modules/format";
 import { PRIORITY_LABELS, type Priority } from "@/lib/modules/cases/types";
 import { setTaskStatus } from "@/lib/modules/tasks/actions";
 import { TASK_STATUS_LABELS, type TaskStatus } from "@/lib/modules/tasks/types";
@@ -13,16 +13,18 @@ type Props = {
   showLinks?: boolean;
   empty?: string;
   blocked?: Set<string>;
+  bulkForm?: string;
 };
 
-export function TaskTable({ rows, names, back, canWrite, showLinks = true, empty, blocked }: Props) {
-  const today = new Date().toISOString().slice(0, 10);
+export function TaskTable({ rows, names, back, canWrite, showLinks = true, empty, blocked, bulkForm }: Props) {
+  const today = todayMadrid();
 
   return (
     <div className="table-card">
       <table>
         <thead>
           <tr>
+            {bulkForm && <th className="w-8"><span className="sr-only">Seleccionar</span></th>}
             <th className="w-10" />
             <th>Tarea</th>
             {showLinks && <th>Expediente / Contacto</th>}
@@ -38,6 +40,7 @@ export function TaskTable({ rows, names, back, canWrite, showLinks = true, empty
             const overdue = !!t.due_at && t.due_at.slice(0, 10) < today && (t.status === "todo" || t.status === "in_progress");
             return (
               <tr key={t.id}>
+                {bulkForm && <td><input type="checkbox" name="ids" value={t.id} form={bulkForm} aria-label={`Seleccionar ${t.title}`} /></td>}
                 <td>
                   {canWrite && (
                     <form action={setTaskStatus.bind(null, t.id)}>
@@ -81,7 +84,7 @@ export function TaskTable({ rows, names, back, canWrite, showLinks = true, empty
           })}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={7} className="py-8 text-center text-muted">{empty ?? "No hay tareas."}</td>
+              <td colSpan={8} className="py-8 text-center text-muted">{empty ?? "No hay tareas."}</td>
             </tr>
           )}
         </tbody>

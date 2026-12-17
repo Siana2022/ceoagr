@@ -1,77 +1,72 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentRole } from "@/lib/modules/session";
 import { canWrite, isStaffRole } from "@/lib/modules/nav";
 import { safeBack } from "@/lib/modules/redirect";
-import { parseTags, safeFileName, storeFile } from "./storage";
+import { parseTags, safeFileName } from "./storage";
 import { BLOCKED_EXTENSIONS, MAX_FILE_BYTES, type DocFormState } from "./types";
 import { generatePdfDocument } from "./generate";
 import { readTemplateForm } from "./template-schema";
 import { STARTER_TEMPLATES, starterBody } from "./starters";
 
-const uuidOrNull = (v: FormDataEntryValue | null) => {
+const uuidOrNull = (v: FormDataEntryValue | null | undefined) => {
   const s = typeof v === "string" ? v : "";
   return z.uuid().safeParse(s).success ? s : null;
 };
 
-function validateFile(file: FormDataEntryValue | null): { file?: File; error?: string } {
-  if (!(file instanceof File) || file.size === 0) return { error: "Selecciona un archivo" };
-  if (file.size > MAX_FILE_BYTES) return { error: "El archivo supera los 20 MB" };
-  const { ext } = safeFileName(file.name);
-  if (BLOCKED_EXTENSIONS.includes(ext)) return { error: "Este tipo de archivo no está permitido" };
-  return { file };
-}
+type UploadTarget = { caseId?: string | null; contactId?: string | null; parentId?: string | null };
 
-export async function uploadDocument(_prev: DocFormState, fd: FormData): Promise<DocFormState> {
+// Files travel from the browser straight to storage: the hosting rejects request
+// bodies over 4.5 MB. The server signs the permission and registers the result.
+export async function startUpload(name: string, size: number): Promise<{ path: string; url: string } | { error: string }> {
   const role = await getCurrentRole();
   if (!role || !canWrite(role)) return { error: "No tienes permiso para subir documentos" };
-
-  const v = validateFile(fd.get("file"));
-  if (!v.file) return { error: v.error };
-
-  const r = await storeFile({
-    file: v.file,
-    fileName: v.file.name,
-    contentType: v.file.type || "application/octet-stream",
-    target: { caseId: uuidOrNull(fd.get("case_id")), contactId: uuidOrNull(fd.get("contact_id")) },
-    tags: parseTags(fd.get("tags")),
-  });
-  if (r.error) return { error: r.error };
-  redirect(safeBack(fd, `/documents/${r.id}`));
+  if (typeof name !== "string" || !(size > 0)) return { error: "Selecciona un archivo" };
+  if (size > MAX_FILE_BYTES) return { error: "El archivo supera los 20 MB" };
+  const { base, ext } = safeFileName(name);
+  if (BLOCKED_EXTENSIONS.includes(ext)) return { error: "Este tipo de archivo no está permitido" };
+  const supabase = await createClient();
+  const { data: orgId } = await supabase.rpc("current_org_id");
+  if (!orgId) return { error: "No se pudo determinar la organización" };
+  const path = `org/${orgId}/uploads/${randomUUID()}-${base}${ext ? `.${ext}` : ""}`;
+  const { data, error } = await supabase.storage.from("documents").createSignedUploadUrl(path);
+  return error || !data ? { error: "No se pudo preparar la subida" } : { path, url: data.signedUrl };
 }
 
-export async function uploadNewVersion(parentId: string, _prev: DocFormState, fd: FormData): Promise<DocFormState> {
-  if (!z.uuid().safeParse(parentId).success) return { error: "Documento no válido" };
-  const v = validateFile(fd.get("file"));
-  if (!v.file) return { error: v.error };
-
+export async function finishUpload(
+  file: { path: string; name: string; type: string; size: number }, target: UploadTarget, tags: string, back: string | null,
+): Promise<DocFormState> {
+  const role = await getCurrentRole();
+  if (!role || !canWrite(role)) return { error: "No tienes permiso para subir documentos" };
   const supabase = await createClient();
-  const { data: parent } = await supabase
-    .from("documents")
-    .select("id, case_id, contact_id, version, tags")
-    .eq("id", parentId)
-    .maybeSingle();
-  if (!parent) return { error: "Documento no encontrado" };
-  const { count } = await supabase
-    .from("documents")
-    .select("*", { count: "exact", head: true })
-    .eq("parent_document_id", parentId);
-  if (count) return { error: "Ya existe una versión más reciente de este documento" };
-
-  const r = await storeFile({
-    file: v.file,
-    fileName: v.file.name,
-    contentType: v.file.type || "application/octet-stream",
-    target: { caseId: parent.case_id, contactId: parent.contact_id },
-    tags: parent.tags ?? [],
-    version: parent.version + 1,
-    parentId,
-  });
-  if (r.error) return { error: r.error };
-  redirect(`/documents/${r.id}`);
+  const { data: orgId } = await supabase.rpc("current_org_id");
+  if (!orgId || typeof file?.path !== "string" || !file.path.startsWith(`org/${orgId}/uploads/`)) return { error: "Archivo no válido" };
+  const ids = { caseId: uuidOrNull(target?.caseId ?? null), contactId: uuidOrNull(target?.contactId ?? null) };
+  let version = { version: 1, parent_document_id: null as string | null, tags: parseTags(tags) };
+  const parentId = uuidOrNull(target?.parentId ?? null);
+  if (parentId) {
+    const [{ data: parent }, { count }] = await Promise.all([
+      supabase.from("documents").select("case_id, contact_id, version, tags").eq("id", parentId).maybeSingle(),
+      supabase.from("documents").select("*", { count: "exact", head: true }).eq("parent_document_id", parentId),
+    ]);
+    if (!parent) return { error: "Documento no encontrado" };
+    if (count) return { error: "Ya existe una versión más reciente de este documento" };
+    ids.caseId = parent.case_id;
+    ids.contactId = parent.contact_id;
+    version = { version: parent.version + 1, parent_document_id: parentId, tags: parent.tags ?? [] };
+  }
+  const { data, error } = await supabase.from("documents").insert({
+    case_id: ids.caseId, contact_id: ids.contactId, name: String(file.name).slice(0, 255), storage_path: file.path,
+    mime_type: String(file.type || "application/octet-stream").slice(0, 200), size_bytes: Math.min(Math.max(0, Number(file.size) || 0), MAX_FILE_BYTES), ...version,
+  }).select("id").single();
+  if (error || !data) return { error: "No se pudo registrar el documento. Puede que no tengas permiso." };
+  const fd = new FormData();
+  if (back) fd.set("back", back);
+  redirect(safeBack(fd, `/documents/${data.id}`));
 }
 
 async function setArchived(id: string, archived: boolean) {

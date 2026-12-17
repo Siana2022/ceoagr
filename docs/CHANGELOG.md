@@ -120,3 +120,9 @@
 - Migración `20261217000300_invoicing.sql`: `invoices`, `invoice_lines`, `invoice_payments`, `invoice_settings`, contadores y cadena de registros.
 - Facturas desde cero, desde un contacto o expediente, o desde un presupuesto (total o porcentaje). IVA 21/10/4/0, retención de IRPF, PDF, envío por email y portal, cobros, devoluciones, rectificativas y exportación CSV para el asesor.
 - El recordatorio «factura vencida» ya funciona con estas facturas.
+
+### Mejoras generales (2026-12-17)
+- Acciones en bloque en tareas y contactos; aplicación instalable en móvil y escritorio; página de error y de «no encontrado».
+- Los documentos se suben directamente al almacén: antes fallarían en Vercel a partir de 4,5 MB. Las fotos de tickets se reducen en el navegador.
+- Cabeceras de seguridad, aviso de errores del servidor (`ERROR_WEBHOOK_URL`, opcional) y comprobaciones automáticas en GitHub Actions.
+- La reserva online usaba la fecha UTC y de madrugada ofrecía el día anterior: corregido.

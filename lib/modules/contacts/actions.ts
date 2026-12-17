@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { safeBack } from "@/lib/modules/redirect";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentRole } from "@/lib/modules/session";
@@ -193,4 +194,29 @@ export async function unshareContact(contactId: string, shareId: string) {
     await supabase.from("record_shares").delete().eq("id", shareId);
   }
   redirect(`/contacts/${contactId}`);
+}
+
+// Applies one change to the ticked contacts. RLS skips the ones the user cannot edit.
+export async function bulkUpdateContacts(fd: FormData) {
+  const back = safeBack(fd, "/contacts");
+  const ids = z.array(z.uuid()).min(1).max(200).safeParse(fd.getAll("ids"));
+  const op = fd.get("op");
+  if (!ids.success) redirect(back);
+  const supabase = await createClient();
+  let changed = 0;
+  if (op === "archive" || op === "restore") {
+    const archived = op === "archive";
+    const { data } = await supabase.from("contacts").update({ archived, archived_at: archived ? new Date().toISOString() : null }).in("id", ids.data).select("id");
+    changed = data?.length ?? 0;
+  } else if (op === "tag") {
+    const tag = String(fd.get("tag") ?? "").trim().slice(0, 40);
+    if (!tag) redirect(back);
+    const { data } = await supabase.from("contacts").select("id, tags").in("id", ids.data);
+    for (const c of data ?? []) {
+      if (c.tags.includes(tag)) continue;
+      const { data: ok } = await supabase.from("contacts").update({ tags: [...c.tags, tag] }).eq("id", c.id).select("id");
+      changed += ok?.length ?? 0;
+    }
+  }
+  redirect(`${back}${back.includes("?") ? "&" : "?"}bulk=${changed}`);
 }

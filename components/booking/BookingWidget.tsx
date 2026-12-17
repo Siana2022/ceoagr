@@ -1,5 +1,6 @@
 "use client";
 
+import { addDays, todayMadrid } from "@/lib/modules/format";
 import { useEffect, useMemo, useState } from "react";
 
 type Props = {
@@ -12,14 +13,8 @@ type Props = {
 const DAY_LABELS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 function nextDays(n: number): string[] {
-  const out: string[] = [];
-  const d = new Date();
-  for (let i = 0; i < n; i++) {
-    const day = new Date(d);
-    day.setDate(d.getDate() + i);
-    out.push(day.toISOString().slice(0, 10));
-  }
-  return out;
+  const today = todayMadrid();
+  return Array.from({ length: n }, (_, i) => addDays(today, i));
 }
 
 function dayLabel(iso: string) {

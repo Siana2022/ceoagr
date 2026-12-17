@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentRole } from "@/lib/modules/session";
 import { canWrite } from "@/lib/modules/nav";
 import { getDocument } from "@/lib/modules/documents/queries";
-import { archiveDocument, restoreDocument, uploadNewVersion } from "@/lib/modules/documents/actions";
+import { archiveDocument, restoreDocument } from "@/lib/modules/documents/actions";
 import { formatBytes } from "@/lib/modules/documents/types";
 import { fmtDateTime } from "@/lib/modules/format";
 import { requestDocumentSignature, setPortalVisible } from "@/lib/modules/portal/staff-actions";
@@ -106,7 +106,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
       {writable && !newer && !doc.archived && (
         <section className="card flex flex-col gap-2 p-6">
           <h2 className="section-title">Subir nueva versión</h2>
-          <UploadForm action={uploadNewVersion.bind(null, id)} withTags={false} label="Subir versión" />
+          <UploadForm parentId={id} withTags={false} label="Subir versión" />
         </section>
       )}
     </div>

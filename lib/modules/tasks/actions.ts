@@ -162,3 +162,26 @@ export async function removeDependency(taskId: string, depId: string) {
   }
   redirect(`/tasks/${taskId}`);
 }
+
+// Applies one change to the ticked tasks. RLS skips the ones the user cannot edit.
+export async function bulkUpdateTasks(fd: FormData) {
+  const back = safeBack(fd, "/tasks");
+  const ids = z.array(z.uuid()).min(1).max(200).safeParse(fd.getAll("ids"));
+  const op = fd.get("op");
+  if (!ids.success) redirect(back);
+  const supabase = await createClient();
+  let changed = 0;
+  if (op === "week") {
+    const { data } = await supabase.from("tasks").select("id, due_at").in("id", ids.data).not("due_at", "is", null);
+    for (const t of data ?? []) {
+      const { data: ok } = await supabase.from("tasks").update({ due_at: new Date(Date.parse(t.due_at) + 7 * 86_400_000).toISOString() }).eq("id", t.id).select("id");
+      changed += ok?.length ?? 0;
+    }
+  } else {
+    const patch = op === "done" ? { status: "done" } : op === "cancelled" ? { status: "cancelled" } : op === "high" ? { priority: "high" } : null;
+    if (!patch) redirect(back);
+    const { data } = await supabase.from("tasks").update(patch).in("id", ids.data).select("id");
+    changed = data?.length ?? 0;
+  }
+  redirect(`${back}${back.includes("?") ? "&" : "?"}bulk=${changed}`);
+}

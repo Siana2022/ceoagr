@@ -5,6 +5,8 @@ import { getBlockedTaskIds, getUserId, listTasks, TASKS_PAGE_SIZE } from "@/lib/
 import { listViews } from "@/lib/modules/views/queries";
 import { SavedViewsBar, SaveViewForm, ViewMessages } from "@/components/views/SavedViews";
 import { TaskTable } from "@/components/tasks/TaskTable";
+import { BulkBar } from "@/components/bulk/BulkBar";
+import { bulkUpdateTasks } from "@/lib/modules/tasks/actions";
 import { TaskBoard, type BoardCard } from "@/components/tasks/TaskBoard";
 import { inputClass } from "@/components/form-styles";
 import { fmtDate, todayMadrid } from "@/lib/modules/format";
@@ -126,7 +128,17 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
         </>
       ) : list ? (
         <>
+          {sp.bulk && <p role="status" className="alert-ok">{first(sp.bulk)} tarea(s) actualizadas.</p>}
+          {writable && list.rows.length > 0 && (
+            <BulkBar formId="bulk-tasks" action={bulkUpdateTasks} back={params({ page: String(current) })}>
+              <button type="submit" name="op" value="done" className="btn btn-secondary btn-sm">Marcar hechas</button>
+              <button type="submit" name="op" value="high" className="btn btn-secondary btn-sm">Prioridad alta</button>
+              <button type="submit" name="op" value="week" className="btn btn-secondary btn-sm">Aplazar 7 días</button>
+              <button type="submit" name="op" value="cancelled" className="btn btn-secondary btn-sm">Cancelar tareas</button>
+            </BulkBar>
+          )}
           <TaskTable
+            bulkForm={writable ? "bulk-tasks" : undefined}
             rows={list.rows}
             names={list.names}
             back={params({ page: String(current) })}

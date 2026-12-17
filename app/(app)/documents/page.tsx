@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getCurrentRole } from "@/lib/modules/session";
 import { canWrite } from "@/lib/modules/nav";
 import { DOCS_PAGE_SIZE, listDocuments } from "@/lib/modules/documents/queries";
-import { uploadDocument } from "@/lib/modules/documents/actions";
 import { formatBytes } from "@/lib/modules/documents/types";
 import { fmtDate } from "@/lib/modules/format";
 import { UploadForm } from "@/components/documents/UploadForm";
@@ -99,7 +98,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
         <section className="card flex flex-col gap-2 p-6">
           <h2 className="section-title">Subir documento</h2>
           <p className="text-sm text-muted">Para vincularlo a un expediente o contacto, súbelo desde su ficha.</p>
-          <UploadForm action={uploadDocument} />
+          <UploadForm />
         </section>
       )}
     </div>

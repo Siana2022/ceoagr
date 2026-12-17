@@ -5,6 +5,32 @@ import { createExpense } from "@/lib/modules/expenses/actions";
 import { priceExpense, lineTotal } from "@/lib/modules/expenses/calc";
 import { KIND_LABELS, type ExpenseFormState, type ExpenseKind, type ExpenseRates } from "@/lib/modules/expenses/types";
 
+// Hosting limit for a request is 4.5 MB and phone photos are often bigger.
+const MAX_UPLOAD = 4 * 1024 * 1024;
+
+async function shrinkReceipt(e: React.ChangeEvent<HTMLInputElement>) {
+  const input = e.currentTarget;
+  const file = input.files?.[0];
+  input.setCustomValidity("");
+  if (!file || file.size <= MAX_UPLOAD) return;
+  try {
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    if (!blob || blob.size > MAX_UPLOAD) throw new Error("too big");
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], `${file.name.replace(/\.\w+$/, "")}.jpg`, { type: "image/jpeg" }));
+    input.files = dt.files;
+  } catch {
+    input.setCustomValidity("El ticket supera los 4 MB. Hazle una foto o usa un PDF más ligero.");
+    input.reportValidity();
+  }
+}
+
 type Props = { cases: { id: string; code: string; title: string }[]; rates: ExpenseRates; today: string };
 
 const eur = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
@@ -73,7 +99,7 @@ export function ExpenseForm({ cases, rates, today }: Props) {
         </label>
         <label className="field lg:col-span-2">
           Ticket o factura <span className="font-normal text-muted">(JPG, PNG o PDF, máx. 10 MB)</span>
-          <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" className="input h-auto py-2 text-sm" />
+          <input name="receipt" type="file" onChange={shrinkReceipt} accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" className="input h-auto py-2 text-sm" />
         </label>
         <label className="field sm:col-span-2 lg:col-span-3">
           Descripción

@@ -6,7 +6,7 @@ const PUBLIC_PATHS = ["/login"];
 // user away either (a staff member previewing the page should still see it).
 // The cron, webhook and portal routes authenticate each request themselves
 // (shared secret, provider signature and access link respectively).
-const PUBLIC_PREFIXES = ["/book", "/portal", "/api/cron", "/api/webhooks"];
+const PUBLIC_PREFIXES = ["/book", "/portal", "/manifest.webmanifest", "/api/cron", "/api/webhooks"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { useHydrated } from "@/components/use-hydrated";
 import { finishPortalUpload, sendPortalMessage, startPortalUpload, type PortalState } from "@/lib/modules/portal/actions";
 
 export function PortalMessageForm() {
@@ -16,6 +17,7 @@ export function PortalMessageForm() {
 
 export function PortalUploadForm() {
   const [state, setState] = useState<PortalState>();
+  const ready = useHydrated();
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLFormElement>(null);
 
@@ -44,7 +46,7 @@ export function PortalUploadForm() {
     <form ref={ref} onSubmit={submit} className="flex flex-col gap-3">
       <label className="field">Envíanos un documento (máx. 20 MB)<input name="file" type="file" required className="text-sm" /></label>
       <Result state={state} />
-      <div><button type="submit" disabled={busy} className="btn btn-secondary">{busy ? "Subiendo…" : "Subir documento"}</button></div>
+      <div><button type="submit" disabled={busy || !ready} className="btn btn-secondary">{busy ? "Subiendo…" : "Subir documento"}</button></div>
     </form>
   );
 }
