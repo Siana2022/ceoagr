@@ -21,6 +21,9 @@ import { fmtDate, fmtDateTime } from "@/lib/modules/format";
 import { TaskTable } from "@/components/tasks/TaskTable";
 import { StatusBadge } from "@/components/cases/StatusBadge";
 import { DocumentsSection } from "@/components/documents/DocumentsSection";
+import { AiSummaryButton } from "@/components/ai/AiSummaryButton";
+import { summarizeContact } from "@/lib/modules/ai/actions";
+import { getOrgAiSettings } from "@/lib/modules/ai/queries";
 
 const TABS = [
   { key: "summary", label: "Resumen" },
@@ -39,7 +42,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
   const tab = TABS.find((t) => t.key === tabParam)?.key ?? "summary";
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [found, role] = await Promise.all([getContact(id), getCurrentRole()]);
+  const [found, role, aiSettings] = await Promise.all([getContact(id), getCurrentRole(), getOrgAiSettings()]);
   if (!found) notFound();
 
   const uid = await getUserId();
@@ -102,6 +105,8 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
           </div>
         )}
       </div>
+
+      {aiSettings.enabled && <AiSummaryButton run={summarizeContact.bind(null, c.id)} />}
 
       <nav aria-label="Secciones del contacto" className="tabs">
         {TABS.map((t) => (

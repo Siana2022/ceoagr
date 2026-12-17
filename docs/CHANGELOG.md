@@ -96,6 +96,11 @@
 - La cita creada queda en estado "pendiente" hasta que el equipo la confirme desde la agenda interna.
 - Migración `…1019000100_online_booking` (tablas `availability_rules`, `availability_exceptions`, `public_booking_attempts`; columnas `resources.public_booking` y `resources.slot_minutes`).
 
+### IA propia (Ollama)
+- Botón «Resumir con IA» en expedientes y contactos, visible solo si la IA está activada. El resumen no se guarda.
+- Ajustes → Inteligencia artificial (owner/admin): activar, URL del servidor, modelo y prueba de conexión.
+- Migración `…1019000200_ai_settings` (función `set_org_ai_settings`; configuración en `organizations.settings.ai`).
+- Pendiente: elegir el servidor de IA de producción y cómo se autentica la aplicación ante él.
+
 ### Pendiente (siguiente)
 - Fusión de duplicados, relaciones entre contactos, CSV, filtros guardados, columnas configurables, compartir contactos desde la UI.
-- IA propia (resúmenes con modelo auto-alojado, sin salida de datos a terceros).

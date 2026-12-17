@@ -45,6 +45,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         {(role === "owner" || role === "admin") && (
           <Link href="/settings/branding" className="btn btn-secondary btn-sm">Identidad de la empresa</Link>
         )}
+        {(role === "owner" || role === "admin") && (
+          <Link href="/settings/ai" className="btn btn-secondary btn-sm">Inteligencia artificial</Link>
+        )}
       </nav>
 
       {role === "owner" || role === "admin" ? (

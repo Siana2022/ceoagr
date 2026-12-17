@@ -16,6 +16,9 @@ import { listExpenses } from "@/lib/modules/expenses/queries";
 import { KIND_LABELS, STATUS_LABELS, STATUS_STYLE } from "@/lib/modules/expenses/types";
 import { StatusBadge } from "@/components/cases/StatusBadge";
 import { inputClass } from "@/components/form-styles";
+import { AiSummaryButton } from "@/components/ai/AiSummaryButton";
+import { summarizeCase } from "@/lib/modules/ai/actions";
+import { getOrgAiSettings } from "@/lib/modules/ai/queries";
 
 function eventText(e: CaseEvent, pipeline: PipelineStatus[], names: Map<string, string>) {
   const label = (k: unknown) => pipeline.find((s) => s.key === k)?.label ?? String(k ?? "—");
@@ -41,7 +44,7 @@ export default async function CasePage({ params, searchParams }: PageProps<"/cas
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [found, role, tasks, minutesMap, thresholds, myEntries, caseExpenses] = await Promise.all([
+  const [found, role, tasks, minutesMap, thresholds, myEntries, caseExpenses, aiSettings] = await Promise.all([
     getCase(id),
     getCurrentRole(),
     listTasks({ caseId: id, state: "all", limit: 50 }),
@@ -49,6 +52,7 @@ export default async function CasePage({ params, searchParams }: PageProps<"/cas
     getAlertThresholds(),
     listEntries({ caseId: id, fromIso: "2000-01-01T00:00:00Z", toIso: "2100-01-01T00:00:00Z", limit: 8 }),
     listExpenses({ caseId: id, limit: 50 }),
+    getOrgAiSettings(),
   ]);
   if (!found) notFound();
   const { kase: c, contact, type, events, names } = found;
@@ -99,6 +103,8 @@ export default async function CasePage({ params, searchParams }: PageProps<"/cas
       </div>
 
       {typeof sp.error === "string" && <p role="alert" className="alert-error">{sp.error}</p>}
+
+      {aiSettings.enabled && <AiSummaryButton run={summarizeCase.bind(null, c.id)} />}
 
       {writable && !c.archived && (
         <form action={changeCaseStatus.bind(null, c.id)} className="flex items-end gap-2">
