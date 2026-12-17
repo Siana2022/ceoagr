@@ -72,7 +72,7 @@ export const ISSUE_ERRORS: Record<string, string> = {
   invoice_total_not_positive: "El total tiene que ser mayor que cero.",
   tax_note_required: "Hay líneas sin IVA: indica el motivo legal (por ejemplo, la exención o la inversión del sujeto pasivo).",
   operation_date_in_future: "La fecha de la operación no puede ser futura.",
-  issuer_data_missing: "Faltan los datos fiscales de tu empresa (razón social, NIF y dirección). Complétalos en Ajustes → Marca.",
+  issuer_data_missing: "Faltan los datos fiscales de tu empresa (razón social, NIF y dirección). Complétalos en Ajustes → Identidad de la empresa.",
   customer_data_missing: "Al cliente le falta el NIF o la dirección. Complétalos en su ficha.",
   rectify_reason_required: "Indica el motivo de la rectificación.",
   rectifying_amount_invalid: "El importe debe ser negativo y no puede superar lo que queda de la factura original.",
