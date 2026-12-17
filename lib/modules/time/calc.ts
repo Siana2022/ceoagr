@@ -97,6 +97,7 @@ export function normalizeRows(raw: Record<string, unknown>[]): ReportRow[] {
 // Escapes a CSV cell (and neutralizes spreadsheet formula injection).
 export function csvCell(v: unknown) {
   let s = v == null ? "" : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  // Plain negative numbers are safe and must stay numbers so they can be added up.
+  if (/^[=+\-@\t\r]/.test(s) && !/^-\d+([.,]\d+)?$/.test(s)) s = `'${s}`;
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

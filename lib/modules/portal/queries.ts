@@ -43,8 +43,8 @@ export async function loadPortalHome(s: PortalSession) {
 export async function listPortalDocuments(s: PortalSession): Promise<PortalDocument[]> {
   const admin = createAdminClient();
   const cols = "id, name, size_bytes, created_at";
-  // Shared documents of the contact, plus those of the contact's shared cases.
-  const { data: cases } = await admin.from("cases").select("id").eq("org_id", s.orgId).eq("contact_id", s.contact.id).eq("portal_visible", true).limit(200);
+  // Sharing a document is enough: its case does not need to be shared as well.
+  const { data: cases } = await admin.from("cases").select("id").eq("org_id", s.orgId).eq("contact_id", s.contact.id).limit(500);
   const base = () => admin.from("documents").select(cols).eq("org_id", s.orgId).eq("portal_visible", true).eq("archived", false).order("created_at", { ascending: false }).limit(200);
   const caseIds = (cases ?? []).map((c) => c.id);
   const [own, ofCases] = await Promise.all([

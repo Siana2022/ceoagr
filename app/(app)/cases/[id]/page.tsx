@@ -15,6 +15,7 @@ import { budgetStatus, formatHours, formatMinutes, formatMoney } from "@/lib/mod
 import { listExpenses } from "@/lib/modules/expenses/queries";
 import { KIND_LABELS, STATUS_LABELS, STATUS_STYLE } from "@/lib/modules/expenses/types";
 import { setPortalVisible } from "@/lib/modules/portal/staff-actions";
+import { InvoicesSection } from "@/components/invoices/InvoicesSection";
 import { MessagesSection } from "@/components/messaging/MessagesSection";
 import { StatusBadge } from "@/components/cases/StatusBadge";
 import { inputClass } from "@/components/form-styles";
@@ -208,6 +209,8 @@ export default async function CasePage({ params, searchParams }: PageProps<"/cas
       <DocumentsSection caseId={c.id} back={`/cases/${c.id}`} canWrite={writable} />
 
       {contact && <MessagesSection contact={contact} caseId={c.id} canWrite={writable} />}
+
+      <InvoicesSection contactId={c.contact_id} caseId={c.id} />
 
       <section className="card flex max-w-2xl flex-col gap-3 p-6">
         <h2 className="section-title">Historial</h2>

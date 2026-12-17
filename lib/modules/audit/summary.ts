@@ -6,6 +6,8 @@ export const ENTITY_LABELS: Record<string, string> = {
   tasks: "Tarea",
   opportunities: "Oportunidad",
   quotes: "Presupuesto",
+  invoices: "Factura",
+  invoice_payments: "Cobro",
   documents: "Documento",
   appointments: "Cita",
   time_entries: "Horas imputadas",

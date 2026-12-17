@@ -115,3 +115,8 @@
 - `/portal` (expedientes, citas, documentos, subida directa hasta 20 MB, mensajes y firma). Pestaña «Portal» en el contacto.
 - «Enviar a firmar» en documentos PDF y presupuestos; al firmar, el presupuesto pasa a «Aceptado».
 - Requiere `SUPABASE_SERVICE_ROLE_KEY`. Opcional: `SIGNATURE_PROVIDER`.
+
+### Facturación (2026-12-17)
+- Migración `20261217000300_invoicing.sql`: `invoices`, `invoice_lines`, `invoice_payments`, `invoice_settings`, contadores y cadena de registros.
+- Facturas desde cero, desde un contacto o expediente, o desde un presupuesto (total o porcentaje). IVA 21/10/4/0, retención de IRPF, PDF, envío por email y portal, cobros, devoluciones, rectificativas y exportación CSV para el asesor.
+- El recordatorio «factura vencida» ya funciona con estas facturas.

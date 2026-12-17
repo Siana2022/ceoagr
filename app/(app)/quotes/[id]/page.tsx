@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getCurrentRole } from "@/lib/modules/session";
-import { canWrite } from "@/lib/modules/nav";
+import { canWrite, isStaffRole } from "@/lib/modules/nav";
 import { getQuote } from "@/lib/modules/opportunities/queries";
 import { listTemplates } from "@/lib/modules/documents/queries";
 import {
@@ -14,6 +14,9 @@ import { requestQuoteSignature } from "@/lib/modules/portal/staff-actions";
 import { listSignatures } from "@/lib/modules/signatures/queries";
 import { SignatureList } from "@/components/signatures/SignatureList";
 import { LinkForm } from "@/components/portal/LinkForm";
+import { createInvoiceFromQuote } from "@/lib/modules/invoices/actions";
+import { listInvoices } from "@/lib/modules/invoices/queries";
+import { InvoiceTable } from "@/components/invoices/InvoiceTable";
 import { formatMoney } from "@/lib/modules/time/calc";
 import { fmtDate } from "@/lib/modules/format";
 
@@ -35,6 +38,8 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/qu
 
   const { quote, contact, opportunity, lines } = found;
   const writable = !!role && canWrite(role);
+  const staff = !!role && isStaffRole(role);
+  const invoices = staff ? await listInvoices({ quoteId: id }) : [];
   const t = quoteTotals(lines, quote.tax_rate);
 
   return (
@@ -147,6 +152,18 @@ export default async function QuotePage({ params, searchParams }: PageProps<"/qu
                 hint="Genera el PDF del presupuesto y se lo envía al cliente para que lo firme. Al firmarlo, pasa a «Aceptado»."
                 action={requestQuoteSignature.bind(null, id)} submitLabel="Generar PDF y enviar a firmar" days={15} withMessage templates={templates.map((t) => ({ id: t.id, name: t.name }))} />
           )}
+        </section>
+      )}
+
+      {staff && (quote.status === "accepted" || invoices.length > 0) && (
+        <section className="flex flex-col gap-3">
+          <h2 className="section-title">Facturas</h2>
+          {invoices.length > 0 && <InvoiceTable rows={invoices} />}
+          <form action={createInvoiceFromQuote.bind(null, id)} className="card flex flex-wrap items-end gap-3 p-4">
+            <label className="field w-40">% a facturar<input name="percent" inputMode="decimal" required defaultValue="100" className="input" /></label>
+            <button type="submit" className="btn btn-secondary">Crear factura</button>
+            <p className="text-sm text-muted">Con menos del 100 % se crea una sola línea: útil para anticipos y pagos por hitos.</p>
+          </form>
         </section>
       )}
 
