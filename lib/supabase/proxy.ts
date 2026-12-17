@@ -4,7 +4,9 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_PATHS = ["/login"];
 // Genuinely public content: never gated by auth, and never bounces a signed-in
 // user away either (a staff member previewing the page should still see it).
-const PUBLIC_PREFIXES = ["/book"];
+// The cron, webhook and portal routes authenticate each request themselves
+// (shared secret, provider signature and access link respectively).
+const PUBLIC_PREFIXES = ["/book", "/portal", "/api/cron", "/api/webhooks"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listNotifications } from "@/lib/modules/time/queries";
 import { markAllNotificationsRead, markNotificationRead } from "@/lib/modules/time/actions";
+import { CHANNEL_LABELS, type Channel } from "@/lib/modules/messaging/types";
 import { fmtDateTime } from "@/lib/modules/format";
 
 function text(kind: string, p: Record<string, unknown>) {
@@ -11,6 +12,15 @@ function text(kind: string, p: Record<string, unknown>) {
       body: `${String(p.title)} lleva ${String(p.hours)} h de ${String(p.budget)} h (${String(p.pct)}%).`,
       href: p.case_id ? `/cases/${String(p.case_id)}` : null,
       danger: over,
+    };
+  }
+  if (kind === "message_received") {
+    const channel = CHANNEL_LABELS[p.channel as Channel] ?? "";
+    return {
+      title: `Mensaje de ${String(p.name ?? "un número desconocido")} (${channel})`,
+      body: String(p.excerpt ?? ""),
+      href: p.case_id ? `/cases/${String(p.case_id)}` : p.contact_id ? `/contacts/${String(p.contact_id)}?tab=messages` : null,
+      danger: false,
     };
   }
   return { title: kind, body: "", href: null, danger: false };

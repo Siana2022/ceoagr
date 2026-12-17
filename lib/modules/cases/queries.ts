@@ -86,13 +86,13 @@ export async function getCase(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("cases")
-    .select("*, contacts(id, name), case_types(*)")
+    .select("*, contacts(id, name, email, phone, mobile), case_types(*)")
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
 
   const { contacts, case_types, ...rest } = data as CaseRow & {
-    contacts: { id: string; name: string } | null;
+    contacts: { id: string; name: string; email: string | null; phone: string | null; mobile: string | null } | null;
     case_types: CaseType;
   };
 

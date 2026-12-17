@@ -14,6 +14,7 @@ import { getAlertThresholds, getCaseMinutes, listEntries } from "@/lib/modules/t
 import { budgetStatus, formatHours, formatMinutes, formatMoney } from "@/lib/modules/time/calc";
 import { listExpenses } from "@/lib/modules/expenses/queries";
 import { KIND_LABELS, STATUS_LABELS, STATUS_STYLE } from "@/lib/modules/expenses/types";
+import { MessagesSection } from "@/components/messaging/MessagesSection";
 import { StatusBadge } from "@/components/cases/StatusBadge";
 import { inputClass } from "@/components/form-styles";
 import { AiSummaryButton } from "@/components/ai/AiSummaryButton";
@@ -197,6 +198,8 @@ export default async function CasePage({ params, searchParams }: PageProps<"/cas
       )}
 
       <DocumentsSection caseId={c.id} back={`/cases/${c.id}`} canWrite={writable} />
+
+      {contact && <MessagesSection contact={contact} caseId={c.id} canWrite={writable} />}
 
       <section className="card flex max-w-2xl flex-col gap-3 p-6">
         <h2 className="section-title">Historial</h2>

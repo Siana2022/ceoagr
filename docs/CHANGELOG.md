@@ -104,3 +104,8 @@
 
 ### Pendiente (siguiente)
 - Fusión de duplicados, relaciones entre contactos, CSV, filtros guardados, columnas configurables, compartir contactos desde la UI.
+
+### Comunicaciones y recordatorios (2026-12-17)
+- Migración `20261217000100_communications.sql`: `messages`, `message_templates`, `reminder_rules`, `app_private`, cola de envío y tarea de `pg_cron`.
+- Pestaña «Comunicaciones» en contacto y expediente; pestaña «Tiempo» en contacto; Ajustes → Mensajes y recordatorios.
+- Pendiente de claves: `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_*`, `IMAP_*`, `WHATSAPP_*` (ver `.env.example`).

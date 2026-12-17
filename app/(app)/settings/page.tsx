@@ -36,6 +36,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         )}
         <Link href="/settings/resources" className="btn btn-secondary btn-sm">Recursos de agenda</Link>
         <Link href="/settings/templates" className="btn btn-secondary btn-sm">Plantillas de documento</Link>
+        <Link href="/settings/messaging" className="btn btn-secondary btn-sm">Mensajes y recordatorios</Link>
         {(role === "owner" || role === "admin") && (
           <Link href="/settings/audit" className="btn btn-secondary btn-sm">Registro de actividad</Link>
         )}

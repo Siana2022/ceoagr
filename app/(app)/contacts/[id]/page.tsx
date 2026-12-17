@@ -21,6 +21,8 @@ import { fmtDate, fmtDateTime } from "@/lib/modules/format";
 import { TaskTable } from "@/components/tasks/TaskTable";
 import { StatusBadge } from "@/components/cases/StatusBadge";
 import { DocumentsSection } from "@/components/documents/DocumentsSection";
+import { MessagesSection } from "@/components/messaging/MessagesSection";
+import { ContactTimeSection } from "@/components/time/ContactTimeSection";
 import { AiSummaryButton } from "@/components/ai/AiSummaryButton";
 import { summarizeContact } from "@/lib/modules/ai/actions";
 import { getOrgAiSettings } from "@/lib/modules/ai/queries";
@@ -33,8 +35,9 @@ const TABS = [
   { key: "tasks", label: "Tareas" },
   { key: "agenda", label: "Agenda" },
   { key: "documents", label: "Documentos" },
+  { key: "messages", label: "Comunicaciones" },
+  { key: "time", label: "Tiempo" },
 ];
-const FUTURE_TABS = ["Comunicaciones", "Tiempo"];
 
 export default async function ContactPage({ params, searchParams }: PageProps<"/contacts/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -118,9 +121,6 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
           >
             {t.label}
           </Link>
-        ))}
-        {FUTURE_TABS.map((t) => (
-          <span key={t} aria-disabled="true" className="tab cursor-not-allowed opacity-50">{t}</span>
         ))}
       </nav>
 
@@ -299,6 +299,10 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
       {tab === "documents" && (
         <DocumentsSection contactId={c.id} back={`/contacts/${c.id}?tab=documents`} canWrite={writable} />
       )}
+
+      {tab === "messages" && <MessagesSection contact={c} canWrite={writable} />}
+
+      {tab === "time" && <ContactTimeSection contactId={c.id} />}
     </div>
   );
 }
